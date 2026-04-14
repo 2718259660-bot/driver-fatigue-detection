@@ -1,0 +1,31 @@
+ear:
+  threshold: 0.25       # Eye open/close threshold
+  closed_threshold: 0.2 # Eye closed definition
+
+perclos:
+  window_seconds: 30   # Rolling window for PERCLOS calculation
+  threshold: 0.15      # PERCLOS fatigue threshold
+
+mouth:
+  mar_threshold: 0.5    # Yawn threshold (MAR ratio) — lowered for sensitivity
+  yawn_min_duration: 1.0  # Min seconds of mouth open to count as yawn
+
+fatigue:
+  weights:
+    perclos: 0.40
+    ear: 0.30
+    mar: 0.15
+    pitch: 0.15
+  thresholds:
+    mild: 0.4    # Mild fatigue threshold
+    severe: 0.7  # Severe fatigue threshold
+
+head_pose:
+  pitch_threshold: 30.0  # Degrees, nod detection threshold
+
+camera:
+  # 使用笔记本内置摄像头（DirectShow 自动选择）
+  source: 0
+  width: 640
+  height: 480
+  fps: 30

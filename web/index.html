@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾驶员疲劳检测系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <!-- Header -->
+    <header id="header">
+        <div class="header-left">
+            <h1>&#128663; 驾驶员疲劳检测系统</h1>
+        </div>
+        <div class="header-right">
+            <span class="status-badge">
+                <span class="dot" id="cam-dot"></span>
+                <span id="cam-text">初始化中...</span>
+            </span>
+            <span class="status-badge">
+                FPS: <span id="fps-display">--</span>
+            </span>
+            <span class="status-badge">
+                运行时间: <span id="uptime-display">0分0秒</span>
+            </span>
+            <span class="status-badge" id="server-status">服务器: 检测中...</span>
+        </div>
+    </header>
+
+    <!-- Control Bar -->
+    <div id="control-bar">
+        <div class="control-group">
+            <span class="ctrl-label">检测来源：</span>
+            <button id="btn-source-cam" class="ctrl-btn active" onclick="setSource('camera')">实时摄像头</button>
+            <button id="btn-source-file" class="ctrl-btn" onclick="setSource('file')">视频文件</button>
+            <input type="file" id="file-input" accept="video/*" style="display:none" onchange="handleFileSelect(this)" />
+            <button id="btn-browse" class="ctrl-btn" onclick="document.getElementById('file-input').click()" style="display:none">选择文件</button>
+            <span id="file-name" class="file-name"></span>
+        </div>
+        <div class="control-group">
+            <button id="btn-start" class="ctrl-btn primary" onclick="startDetection()">开始检测</button>
+            <button id="btn-stop" class="ctrl-btn danger" onclick="stopDetection()" disabled>停止检测</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Video Feed -->
+            <section id="video-section">
+                <div id="video-container">
+                    <img id="video-stream" src="/video" alt="摄像头画面" />
+                    <div id="video-placeholder">
+                        <div class="loading-spinner"></div>
+                        <p>正在等待摄像头...</p>
+                    </div>
+                    <div id="face-overlay"></div>
+                </div>
+                <!-- State Banner -->
+                <div id="state-banner" class="state-normal">
+                    <span id="state-icon">&#9989;</span>
+                    <span id="state-text">正常 - 专注驾驶</span>
+                </div>
+            </section>
+
+            <!-- Fatigue Status Display -->
+            <section id="fatigue-status-box">
+                <div id="fatigue-status-inner">
+                    <span id="fatigue-emoji">&#128578;</span>
+                    <span id="fatigue-level-text">清醒</span>
+                </div>
+                <div id="fatigue-desc">驾驶员状态正常</div>
+            </section>
+
+            <!-- Stats Row -->
+            <section id="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">眼睛纵横比 (EAR)</div>
+                    <div class="stat-value" id="ear-value">--</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" id="ear-bar" style="width:0%"></div>
+                    </div>
+                    <div class="stat-sub">阈值: 0.25</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">闭眼率 (PERCLOS)</div>
+                    <div class="stat-value" id="perclos-value">--</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill perclos" id="perclos-bar" style="width:0%"></div>
+                    </div>
+                    <div class="stat-sub">30秒窗口</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">嘴部纵横比 (MAR)</div>
+                    <div class="stat-value" id="mar-value">--</div>
+                    <div class="stat-sub" id="yawn-status">正常</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <!-- Fatigue Index Gauge -->
+            <section id="fatigue-section">
+                <h2>疲劳指数</h2>
+                <div id="gauge-container">
+                    <canvas id="fatigue-gauge"></canvas>
+                    <div id="gauge-value">0</div>
+                </div>
+                <div id="gauge-label">0 = 清醒 | 30 = 中度疲劳 | 60 = 重度疲劳</div>
+                <div id="fatigue-markers">
+                    <span class="mark-item mark-green">&#9679; 0-10 清醒</span>
+                    <span class="mark-item mark-yellow">&#9679; 11-30 轻度疲劳</span>
+                    <span class="mark-item mark-orange">&#9679; 31-60 中度疲劳</span>
+                    <span class="mark-item mark-red">&#9679; 61-100 重度疲劳</span>
+                </div>
+            </section>
+
+            <!-- Expression / Facial State -->
+            <section id="expression-section">
+                <h2>面部状态</h2>
+                <div id="expression-display">
+                    <div id="expression-emoji">&#128528;</div>
+                    <div id="expression-name">--</div>
+                    <div id="expression-confidence">--%</div>
+                </div>
+                <div id="expression-bars">
+                    <div class="expr-bar-row" id="bar-normal">
+                        <span class="expr-label">正常</span>
+                        <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-normal"></div></div>
+                        <span class="expr-score" id="score-normal">0%</span>
+                    </div>
+                    <div class="expr-bar-row" id="bar-sleepy">
+                        <span class="expr-label">困倦</span>
+                        <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-sleepy"></div></div>
+                        <span class="expr-score" id="score-sleepy">0%</span>
+                    </div>
+                    <div class="expr-bar-row" id="bar-eyes-closed">
+                        <span class="expr-label">闭眼</span>
+                        <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-eyes-closed"></div></div>
+                        <span class="expr-score" id="score-eyes-closed">0%</span>
+                    </div>
+                    <div class="expr-bar-row" id="bar-yawning">
+                        <span class="expr-label">打哈欠</span>
+                        <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-yawning"></div></div>
+                        <span class="expr-score" id="score-yawning">0%</span>
+                    </div>
+                    <div class="expr-bar-row" id="bar-eyes-opening">
+                        <span class="expr-label">睁眼</span>
+                        <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-eyes-opening"></div></div>
+                        <span class="expr-score" id="score-eyes-opening">0%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabs: History / Analysis -->
+            <section id="tabs-section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('tab-history')">历史记录</button>
+                    <button class="tab-btn" onclick="showTab('tab-analysis')">疲劳分析</button>
+                </div>
+
+                <!-- History Tab -->
+                <div id="tab-history" class="tab-content active">
+                    <div id="session-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">检测时长</span>
+                            <span class="summary-value" id="sum-duration">--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">平均EAR</span>
+                            <span class="summary-value" id="sum-ear">--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">最大PERCLOS</span>
+                            <span class="summary-value" id="sum-perclos">--</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">最大疲劳指数</span>
+                            <span class="summary-value" id="sum-fatigue">--</span>
+                        </div>
+                    </div>
+                    <h3>告警历史</h3>
+                    <ul id="alert-list">
+                        <li class="empty-state">暂无告警记录</li>
+                    </ul>
+                </div>
+
+                <!-- Analysis Tab -->
+                <div id="tab-analysis" class="tab-content">
+                    <div class="analysis-tabs">
+                        <button class="analysis-tab-btn active" onclick="showAnalysisTab('ana-ear')">EAR趋势</button>
+                        <button class="analysis-tab-btn" onclick="showAnalysisTab('ana-perclos')">PERCLOS趋势</button>
+                        <button class="analysis-tab-btn" onclick="showAnalysisTab('ana-mar')">MAR趋势</button>
+                        <button class="analysis-tab-btn" onclick="showAnalysisTab('ana-fatigue')">疲劳指数趋势</button>
+                    </div>
+                    <div id="ana-ear" class="analysis-content active">
+                        <canvas id="chart-ear"></canvas>
+                    </div>
+                    <div id="ana-perclos" class="analysis-content">
+                        <canvas id="chart-perclos"></canvas>
+                    </div>
+                    <div id="ana-mar" class="analysis-content">
+                        <canvas id="chart-mar"></canvas>
+                    </div>
+                    <div id="ana-fatigue" class="analysis-content">
+                        <canvas id="chart-fatigue"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <span>驾驶员疲劳检测系统 - 毕业设计</span>
+        <span id="server-status2">服务器: 检测中...</span>
+    </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{"timestamp": "2026-04-12T10:30:00", "fatigue_index": 0.72, "state": "severe", "face_detected": true}
+{"timestamp": "2026-04-12T10:25:00", "fatigue_index": 0.45, "state": "mild", "face_detected": true}
+{"timestamp": "2026-04-12T10:20:00", "fatigue_index": 0.15, "state": "normal", "face_detected": true}

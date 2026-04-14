@@ -1,0 +1,23 @@
+# UI 配置
+ui:
+  port: 8765                # WebSocket 服务端口
+  host: "localhost"
+
+  # 界面参数
+  window:
+    width: 1200
+    height: 800
+    title: "司机疲劳驾驶检测系统"
+    theme: "dark"            # dark / light
+
+  # 数据显示
+  data:
+    fps_smoothing: 30         # FPS 计算平均帧数
+    chart_max_points: 100     # 曲线图最多显示点数
+    push_interval_ms: 100     # 数据推送间隔（ms）
+
+  # 仪表盘阈值
+  dashboard:
+    fatigue_normal_max: 0.4   # 正常最大值
+    fatigue_mild_max: 0.7     # 轻度疲劳最大值
+    # 超过 0.7 为重度疲劳

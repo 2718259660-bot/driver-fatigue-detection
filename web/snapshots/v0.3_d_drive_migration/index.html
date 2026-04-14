@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Fatigue Detection System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header id="header">
+            <div class="header-left">
+                <h1>&#128663; Driver Fatigue Detection System</h1>
+            </div>
+            <div class="header-right">
+                <span class="status-badge" id="camera-status">
+                    <span class="dot" id="cam-dot"></span>
+                    <span id="cam-text">Initializing...</span>
+                </span>
+                <span class="status-badge">
+                    FPS: <span id="fps-display">--</span>
+                </span>
+                <span class="status-badge">
+                    Uptime: <span id="uptime-display">0s</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            <!-- Left: Video + Stats -->
+            <div class="left-column">
+                <!-- Video Feed -->
+                <section id="video-section">
+                    <div id="video-container">
+                        <canvas id="video-canvas"></canvas>
+                        <div id="video-placeholder">
+                            <div class="loading-spinner"></div>
+                            <p>Waiting for camera...</p>
+                        </div>
+                        <div id="face-overlay"></div>
+                    </div>
+                    <!-- State Banner -->
+                    <div id="state-banner" class="state-normal">
+                        <span id="state-icon">&#9989;</span>
+                        <span id="state-text">Normal - Drive Safe</span>
+                    </div>
+                </section>
+
+                <!-- Stats Row -->
+                <section id="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">Eye Status</div>
+                        <div class="stat-value" id="ear-value">--</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" id="ear-bar" style="width:0%"></div>
+                        </div>
+                        <div class="stat-sub">EAR</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Eye Closure</div>
+                        <div class="stat-value" id="perclos-value">--</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill perclos" id="perclos-bar" style="width:0%"></div>
+                        </div>
+                        <div class="stat-sub">PERCLOS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Mouth State</div>
+                        <div class="stat-value" id="mar-value">--</div>
+                        <div class="stat-sub" id="yawn-status">Normal</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right: Dashboard -->
+            <div class="right-column">
+                <!-- Fatigue Gauge -->
+                <section id="fatigue-section">
+                    <h2>Fatigue Index</h2>
+                    <div id="gauge-container">
+                        <canvas id="fatigue-gauge"></canvas>
+                        <div id="gauge-value">0.00</div>
+                    </div>
+                    <div id="gauge-label">0 = Awake &nbsp;&nbsp;&nbsp; 1 = Critical</div>
+                </section>
+
+                <!-- Fatigue Expression (v0.2) -->
+                <section id="expression-section">
+                    <h2>Facial State</h2>
+                    <div id="expression-display">
+                        <div id="expression-emoji">&#128528;</div>
+                        <div id="expression-name">--</div>
+                        <div id="expression-confidence">--%</div>
+                    </div>
+                    <!-- Fatigue state bars -->
+                    <div id="expression-bars">
+                        <div class="expr-bar-row" id="bar-normal">
+                            <span class="expr-label">正常</span>
+                            <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-normal"></div></div>
+                            <span class="expr-score" id="score-normal">0%</span>
+                        </div>
+                        <div class="expr-bar-row" id="bar-sleepy">
+                            <span class="expr-label">困</span>
+                            <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-sleepy"></div></div>
+                            <span class="expr-score" id="score-sleepy">0%</span>
+                        </div>
+                        <div class="expr-bar-row" id="bar-eyes-closed">
+                            <span class="expr-label">闭眼</span>
+                            <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-eyes-closed"></div></div>
+                            <span class="expr-score" id="score-eyes-closed">0%</span>
+                        </div>
+                        <div class="expr-bar-row" id="bar-yawning">
+                            <span class="expr-label">打哈欠</span>
+                            <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-yawning"></div></div>
+                            <span class="expr-score" id="score-yawning">0%</span>
+                        </div>
+                        <div class="expr-bar-row" id="bar-eyes-opening">
+                            <span class="expr-label">睁眼</span>
+                            <div class="expr-bar-bg"><div class="expr-bar-fill" id="fill-eyes-opening"></div></div>
+                            <span class="expr-score" id="score-eyes-opening">0%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- EAR Chart -->
+                <section id="chart-section">
+                    <h2>EAR Over Time</h2>
+                    <canvas id="ear-chart"></canvas>
+                </section>
+
+                <!-- Alert History -->
+                <section id="alerts-section">
+                    <h2>Alert History <span id="alert-count">(0)</span></h2>
+                    <ul id="alert-list">
+                        <li class="empty-state">No alerts yet</li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer id="footer">
+            <span>Driver Fatigue Detection System - Graduation Project</span>
+            <span id="server-status">Server: Checking...</span>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

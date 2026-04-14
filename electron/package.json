@@ -1,0 +1,17 @@
+{
+  "name": "driver-fatigue-ui",
+  "version": "1.0.0",
+  "description": "Driver Fatigue Detection System - Desktop UI",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging"
+  },
+  "keywords": ["fatigue-detection", "driver-safety", "computer-vision"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  },
+  "dependencies": {}
+}

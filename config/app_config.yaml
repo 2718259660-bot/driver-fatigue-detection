@@ -1,0 +1,17 @@
+flask:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+
+ui:
+  push_interval_ms: 100     # How often to refresh frame data (ms)
+  chart_max_points: 100      # Number of points in EAR chart
+  alert_history_size: 20    # Number of alerts to keep in history
+
+alert:
+  min_interval_seconds: 3   # Min gap between alerts (prevent spam)
+  sound_enabled: true
+
+logging:
+  level: "INFO"
+  output_dir: "outputs/logs"

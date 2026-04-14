@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>司机疲劳驾驶检测系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶栏 -->
+        <header id="header">
+            <h1>🚗 司机疲劳驾驶检测系统</h1>
+            <div id="status-bar">
+                <span id="python-status" class="status-item">
+                    <span class="dot" id="python-dot"></span>
+                    Python: <span id="python-text">连接中</span>
+                </span>
+                <span id="fps-display" class="status-item">FPS: --</span>
+                <span id="camera-status" class="status-item">📷 正常</span>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main id="main-content">
+            <!-- 左列：视频区 -->
+            <section id="video-section">
+                <div id="video-container">
+                    <canvas id="video-canvas"></canvas>
+                    <div id="video-placeholder">
+                        <p>🎥 等待摄像头信号...</p>
+                        <p id="placeholder-detail">请确保摄像头已连接</p>
+                    </div>
+                    <div id="overlay-info">
+                        <span id="overlay-ear">EAR: --</span>
+                        <span id="overlay-mar">MAR: --</span>
+                    </div>
+                </div>
+
+                <!-- 状态标签 -->
+                <div id="state-indicator" class="state-normal">
+                    <span id="state-icon">✅</span>
+                    <span id="state-text">状态正常</span>
+                </div>
+            </section>
+
+            <!-- 右列：数据仪表 -->
+            <section id="dashboard-section">
+                <!-- 疲劳指数仪表盘 -->
+                <div id="fatigue-gauge-container">
+                    <canvas id="fatigue-gauge"></canvas>
+                    <div id="fatigue-value">0.00</div>
+                    <div id="fatigue-label">疲劳指数</div>
+                </div>
+
+                <!-- EAR 实时曲线 -->
+                <div class="chart-container">
+                    <h3>👁️ EAR 实时曲线</h3>
+                    <canvas id="ear-chart"></canvas>
+                    <div id="ear-current">EAR: --</div>
+                </div>
+
+                <!-- 告警历史 -->
+                <div id="alert-history">
+                    <h3>⚠️ 告警历史</h3>
+                    <ul id="alert-list">
+                        <li class="empty-state">暂无告警记录</li>
+                    </ul>
+                </div>
+
+                <!-- 设置面板 -->
+                <div id="settings-panel">
+                    <h3>⚙️ 设置</h3>
+                    <div class="setting-item">
+                        <label for="threshold-slider">疲劳阈值</label>
+                        <input type="range" id="threshold-slider" min="0" max="100" value="40">
+                        <span id="threshold-value">0.40</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="mute-toggle">
+                            静音模式
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部日志 -->
+        <footer id="log-panel">
+            <div id="log-content"></div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

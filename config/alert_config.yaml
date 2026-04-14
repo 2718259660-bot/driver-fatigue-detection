@@ -1,0 +1,17 @@
+# 告警配置
+alert:
+  enabled: true
+  min_interval_seconds: 3     # 告警最小间隔（防止告警风暴）
+
+  # 声音告警
+  sound:
+    enabled: true
+    sound_file: "data/alert_sounds/warning.wav"   # 告警音效文件路径
+    volume: 0.8               # 音量 0.0 ~ 1.0
+    duration_seconds: 3        # 播放持续时长
+
+  # 日志记录
+  logging:
+    enabled: true
+    output_dir: "outputs/alerts"   # 告警日志输出目录
+    format: "json"              # 日志格式：json

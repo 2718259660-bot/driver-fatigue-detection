@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ONNX Models
+models/*.onnx
+models/*.pt
+
+# Logs & outputs
+outputs/logs/
+outputs/alerts/
+outputs/screenshots/
+*.log
+
+# Data
+data/alert_sounds/*.wav
+*.jsonl
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (Electron)
+electron/node_modules/
+electron/package-lock.json
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
